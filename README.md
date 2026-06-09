@@ -57,7 +57,7 @@ business logic.
 |---------------------|-----------------|---------|
 | `SEC_USER_AGENT`    | Yes (for SEC)   | SEC mandates a `User-Agent` with a contact email; requests without it get **HTTP 403**. Example: `MyApp/1.0 (contact: me@example.com)` |
 | `FRED_API_KEY`      | Yes (for FRED)  | Free key — see below. |
-| `NEWSAPI_KEY`       | No (skips NEWS) | Free key from <https://newsapi.org>. If absent, the NEWS source logs "NEWS source skipped" and is otherwise harmless. |
+| `FINNHUB_API_KEY`   | No (skips FINNHUB) | Free key from <https://finnhub.io>. If absent, the FINNHUB source logs "FINNHUB source skipped" and is otherwise harmless. |
 | `SLACK_WEBHOOK_URL` | No (logs if unset) | Slack Incoming Webhook URL (Discord's `/slack` endpoint also works). |
 
 Everything else (polling interval, watched CIKs, FRED series, form filter, retry, baseline flag)
@@ -66,7 +66,7 @@ lives in [`application.yml`](src/main/resources/application.yml). See
 
 ### Getting the keys (all free)
 - **FRED API key:** create an account at <https://fredaccount.stlouisfed.org/apikeys> → request a key.
-- **NewsAPI key:** register at <https://newsapi.org> → *Get API Key* (free developer tier: 100 req/day).
+- **Finnhub API key:** register at <https://finnhub.io> → *Get free API key* (free tier: 60 req/min, server-side allowed).
 - **Slack webhook:** Slack workspace → *Apps* → **Incoming Webhooks** → add to a channel → copy URL.
 
 ---
@@ -113,7 +113,7 @@ using Spring's `MockRestServiceServer` — no live network calls.
 - **Dedup key** = `(source, externalId)` with a DB unique constraint.
   - SEC `externalId` = **accession number** (e.g. `0001045810-26-000111`).
   - FRED `externalId` = `"{seriesId}:{observationDate}"` (e.g. `DGS10:2026-06-01`).
-  - NEWS `externalId` = **article URL** (an article matching multiple keywords is stored once).
+  - FINNHUB `externalId` = **article id** (integer; falls back to URL if id is 0).
 - **Baseline:** when `notify-on-first-run=false`, a source whose stored count is 0 has its first poll
   saved without notifying.
 - **Isolation:** each source — and each company/series within it — runs in its own try/catch; one
@@ -185,5 +185,5 @@ This project's path contains non-ASCII (Korean) characters. Two effects observed
 | SEC     | `GET https://data.sec.gov/submissions/CIK{10-digit}.json` | `filings.recent` is **parallel arrays**; `User-Agent` required. |
 | SEC     | `GET https://www.sec.gov/files/company_tickers.json` | ticker → CIK mapping (used to build the watchlist). |
 | FRED    | `GET https://api.stlouisfed.org/fred/series/observations?series_id=..&api_key=..&file_type=json&sort_order=desc&limit=N` | `observations[].value` is a string; `"."` = missing. |
-| NewsAPI | `GET https://newsapi.org/v2/everything?q=..&language=en&sortBy=publishedAt&pageSize=N&apiKey=..` | Free tier: 100 req/day. `externalId` = article URL. |
+| Finnhub | `GET https://finnhub.io/api/v1/company-news?symbol=..&from=..&to=..&token=..` | Free tier: 60 req/min. `externalId` = article `id`. |
 ```

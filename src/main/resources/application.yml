@@ -74,22 +74,25 @@ app:
         - { cik: "0000804328", label: "QCOM" }   # Qualcomm Inc
         - { cik: "0001973239", label: "ARM" }    # Arm Holdings plc
 
-    # --- NewsAPI (English news articles) ----------------------------------
-    newsapi:
+    # --- Finnhub (company news) -------------------------------------------
+    finnhub:
       enabled: true
-      api-key: ${NEWSAPI_KEY:}         # free key from https://newsapi.org; skip if absent
-      page-size: 10
+      api-key: ${FINNHUB_API_KEY:}     # free key from https://finnhub.io; skip if absent
+      lookback-days: 7
       retry:
         max-attempts: 3
         initial-delay-ms: 500
         multiplier: 2.0
-      keywords:
-        - "NVIDIA"
-        - "Broadcom"
+      symbols:
+        - "NVDA"
+        - "AVGO"
         - "AMD"
-        - "semiconductor"
-        - "AI chip"
-        - "Goldman Sachs AI"
+        - "TSM"
+        - "ASML"
+        - "MU"
+        - "INTC"
+        - "QCOM"
+        - "ARM"
 
     # --- FRED (macro indicators) ------------------------------------------
     fred:

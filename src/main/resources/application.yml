@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: stockinfo
+
+  # --- Storage -------------------------------------------------------------
+  # Default: H2 in-memory. To switch to PostgreSQL, comment this block and use
+  # the postgres example in application-example.yml (driver is already bundled).
+  datasource:
+    url: jdbc:h2:mem:stockinfo;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.format_sql: false
+  h2:
+    console:
+      enabled: true   # http://localhost:8080/h2-console (JDBC URL above)
+
+logging:
+  level:
+    com.stockinfo: INFO
+
+# === Application settings ==================================================
+app:
+  # Recommended false: a source's first poll is stored silently as a baseline,
+  # so you are NOT flooded on startup. Set true to alert on everything found.
+  notify-on-first-run: false
+
+  polling:
+    interval-ms: 300000        # 5 minutes (set 600000 for 10)
+    initial-delay-ms: 10000    # wait 10s after startup before first poll
+
+  notification:
+    slack:
+      # Slack Incoming Webhook (also works for Discord's .../slack endpoint).
+      webhook-url: ${SLACK_WEBHOOK_URL:}
+
+  sources:
+    # --- SEC EDGAR (US company filings) -----------------------------------
+    sec:
+      enabled: true
+      # REQUIRED by SEC. Must identify the app AND include a contact email,
+      # otherwise SEC returns HTTP 403. Override via env SEC_USER_AGENT.
+      user-agent: "${SEC_USER_AGENT:StockInfo/0.1 (contact: your-email@example.com)}"
+      max-filings-per-company: 40
+      min-request-interval-ms: 200     # SEC allows ~10 req/s; 200ms = ~5 req/s
+      retry:
+        max-attempts: 3
+        initial-delay-ms: 500
+        multiplier: 2.0
+      # Form types to keep. Empty list = keep ALL forms (incl. Form 4 noise).
+      forms:
+        - 8-K        # material events
+        - 10-Q       # quarterly report
+        - 10-K       # annual report
+        - 6-K        # foreign private issuer interim
+        - 20-F       # foreign private issuer annual
+        - SC 13D     # >5% activist stake
+        - SC 13G     # >5% passive stake
+      # Watched companies. CIKs are 10-digit zero-padded; verified live from
+      # https://www.sec.gov/files/company_tickers.json (2026-06).
+      companies:
+        - { cik: "0001045810", label: "NVDA" }   # NVIDIA CORP
+        - { cik: "0001730168", label: "AVGO" }   # Broadcom Inc.
+        - { cik: "0000002488", label: "AMD" }    # Advanced Micro Devices
+        - { cik: "0001046179", label: "TSM" }    # Taiwan Semiconductor (ADR)
+        - { cik: "0000937966", label: "ASML" }   # ASML Holding NV
+        - { cik: "0000723125", label: "MU" }     # Micron Technology
+        - { cik: "0000050863", label: "INTC" }   # Intel Corp
+        - { cik: "0000804328", label: "QCOM" }   # Qualcomm Inc
+        - { cik: "0001973239", label: "ARM" }    # Arm Holdings plc
+
+    # --- FRED (macro indicators) ------------------------------------------
+    fred:
+      enabled: true
+      api-key: ${FRED_API_KEY:}        # free key from St. Louis Fed; required
+      observations-per-series: 5
+      retry:
+        max-attempts: 3
+        initial-delay-ms: 500
+        multiplier: 2.0
+      series:
+        - { id: "DFF",      label: "Federal Funds Effective Rate" }
+        - { id: "DGS10",    label: "10-Year Treasury Yield" }
+        - { id: "DGS2",     label: "2-Year Treasury Yield" }
+        - { id: "T10Y2Y",   label: "10Y-2Y Treasury Spread" }
+        - { id: "CPIAUCSL", label: "CPI (All Urban Consumers)" }
+        - { id: "UNRATE",   label: "Unemployment Rate" }
+        - { id: "PAYEMS",   label: "Total Nonfarm Payrolls" }

@@ -1,0 +1,29 @@
+# =========================================================================
+# Reference overrides — NOT loaded automatically. Copy snippets you need
+# into application.yml, an application-local.yml, or supply via env vars.
+# =========================================================================
+
+# --- Switch storage from H2 to PostgreSQL --------------------------------
+# The PostgreSQL driver is already on the classpath; just point the
+# datasource at your DB and the same JPA mappings apply unchanged.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/stockinfo
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:stockinfo}
+    password: ${DB_PASSWORD:changeme}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # use Flyway/Liquibase for real schema management
+    properties:
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# --- Environment variables you typically set ------------------------------
+# SEC_USER_AGENT   = "MyApp/1.0 (contact: me@example.com)"   # REQUIRED by SEC
+# FRED_API_KEY     = "your-32-char-fred-key"                 # https://fredaccount.stlouisfed.org/apikeys
+# SLACK_WEBHOOK_URL= "https://hooks.slack.com/services/T000/B000/XXXX"
+#
+# PowerShell (current session):
+#   $env:SEC_USER_AGENT = "MyApp/1.0 (contact: me@example.com)"
+#   $env:FRED_API_KEY = "..."
+#   $env:SLACK_WEBHOOK_URL = "..."

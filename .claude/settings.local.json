@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(java -version)",
+      "Bash(gradle -version)",
+      "PowerShell($j = \\(Get-Command java -ErrorAction SilentlyContinue\\); if \\($j\\) { java -version } else { \"java not found on PATH\" }; \"---\"; $env:JAVA_HOME)",
+      "WebFetch(domain:www.sec.gov)",
+      "WebFetch(domain:fred.stlouisfed.org)"
+    ]
+  }
+}

@@ -3,8 +3,8 @@
 A backend service that periodically polls **first-party structured data** for the semiconductor / AI
 investing theme and pushes **only newly-arrived items** to Slack (or Discord).
 
-- **Sources (MVP):** US company filings via **SEC EDGAR** (`data.sec.gov`) and macro indicators via
-  **FRED** (St. Louis Fed).
+- **Sources:** US company filings via **SEC EDGAR** (`data.sec.gov`), macro indicators via
+  **FRED** (St. Louis Fed), company news via **Finnhub**, and Korean financial news via **매일경제 RSS**.
 - **Polling:** every 5 minutes (configurable) using Spring `@Scheduled`.
 - **Dedup:** each item's source-native id is recorded; already-seen items never re-alert.
 - **Extensible:** adding a source = writing one adapter class. Nothing downstream changes.
@@ -114,6 +114,7 @@ using Spring's `MockRestServiceServer` — no live network calls.
   - SEC `externalId` = **accession number** (e.g. `0001045810-26-000111`).
   - FRED `externalId` = `"{seriesId}:{observationDate}"` (e.g. `DGS10:2026-06-01`).
   - FINNHUB `externalId` = **article id** (integer; falls back to URL if id is 0).
+  - MK_RSS `externalId` = **`<guid>`** (falls back to `<link>` when absent).
 - **Baseline:** when `notify-on-first-run=false`, a source whose stored count is 0 has its first poll
   saved without notifying.
 - **Isolation:** each source — and each company/series within it — runs in its own try/catch; one
@@ -185,5 +186,6 @@ This project's path contains non-ASCII (Korean) characters. Two effects observed
 | SEC     | `GET https://data.sec.gov/submissions/CIK{10-digit}.json` | `filings.recent` is **parallel arrays**; `User-Agent` required. |
 | SEC     | `GET https://www.sec.gov/files/company_tickers.json` | ticker → CIK mapping (used to build the watchlist). |
 | FRED    | `GET https://api.stlouisfed.org/fred/series/observations?series_id=..&api_key=..&file_type=json&sort_order=desc&limit=N` | `observations[].value` is a string; `"."` = missing. |
-| Finnhub | `GET https://finnhub.io/api/v1/company-news?symbol=..&from=..&to=..&token=..` | Free tier: 60 req/min. `externalId` = article `id`. |
+| Finnhub  | `GET https://finnhub.io/api/v1/company-news?symbol=..&from=..&to=..&token=..` | Free tier: 60 req/min. `externalId` = article `id`. |
+| MK RSS   | `GET https://www.mk.co.kr/rss/{feedId}/` | 공개 RSS (인증 불필요). `externalId` = `<guid>`. pubDate 한국시각(+0900). |
 ```

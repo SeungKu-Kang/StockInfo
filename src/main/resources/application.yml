@@ -74,10 +74,22 @@ app:
         - { cik: "0000804328", label: "QCOM" }   # Qualcomm Inc
         - { cik: "0001973239", label: "ARM" }    # Arm Holdings plc
 
+    # --- 매일경제 RSS --------------------------------------------------------
+    mk-rss:
+      enabled: true
+      retry:
+        max-attempts: 3
+        initial-delay-ms: 500
+        multiplier: 2.0
+      feeds:
+        - { url: "https://www.mk.co.kr/rss/40300001/", label: "MK 주요뉴스" }
+        - { url: "https://www.mk.co.kr/rss/50200011/", label: "MK 증권" }
+        - { url: "https://www.mk.co.kr/rss/30100041/", label: "MK 경제" }
+
     # --- Finnhub (company news) -------------------------------------------
     finnhub:
       enabled: true
-      api-key: ${FINNHUB_API_KEY:}     # free key from https://finnhub.io; skip if absent
+      api-key: ${FINNHUB_API_KEY:d8jueihr01qg1oe6ac50d8jueihr01qg1oe6ac5g}     # free key from https://finnhub.io; skip if absent
       lookback-days: 7
       retry:
         max-attempts: 3

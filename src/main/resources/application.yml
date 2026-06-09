@@ -85,6 +85,27 @@ app:
         - { url: "https://www.mk.co.kr/rss/40300001/", label: "MK 주요뉴스" }
         - { url: "https://www.mk.co.kr/rss/50200011/", label: "MK 증권" }
         - { url: "https://www.mk.co.kr/rss/30100041/", label: "MK 경제" }
+      # 아래 키워드 중 하나라도 제목/요약에 포함된 기사만 알림. 비워두면 전체 허용.
+      keywords:
+        - "반도체"
+        - "AI"
+        - "인공지능"
+        - "엔비디아"
+        - "NVIDIA"
+        - "브로드컴"
+        - "AMD"
+        - "TSMC"
+        - "ASML"
+        - "마이크론"
+        - "인텔"
+        - "퀄컴"
+        - "ARM"
+        - "GPU"
+        - "HBM"
+        - "NPU"
+        - "파운드리"
+        - "데이터센터"
+        - "빅테크"
 
     # --- Finnhub (company news) -------------------------------------------
     finnhub:

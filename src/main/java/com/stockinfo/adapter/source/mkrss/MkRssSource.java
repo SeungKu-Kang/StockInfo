@@ -98,6 +98,12 @@ public class MkRssSource implements MarketDataSource {
             if (link == null || link.isBlank()) {
                 continue;
             }
+            String title = text(item, "title");
+            String description = text(item, "description");
+            if (!matchesKeyword(title, description)) {
+                continue;
+            }
+
             String guid = text(item, "guid");
             String externalId = (guid != null && !guid.isBlank()) ? guid : link;
 
@@ -105,13 +111,22 @@ public class MkRssSource implements MarketDataSource {
                     externalId,
                     sourceName(),
                     "MK_ARTICLE",
-                    text(item, "title"),
-                    text(item, "description"),
+                    title,
+                    description,
                     link,
                     parsePubDate(text(item, "pubDate")),
                     fetchedAt));
         }
         return out;
+    }
+
+    private boolean matchesKeyword(String title, String description) {
+        if (props.keywords().isEmpty()) {
+            return true; // no filter configured — accept all
+        }
+        String haystack = ((title != null ? title : "") + " " + (description != null ? description : ""))
+                .toLowerCase(Locale.ROOT);
+        return props.keywords().stream().anyMatch(k -> haystack.contains(k.toLowerCase(Locale.ROOT)));
     }
 
     private String text(Element el, String tag) {

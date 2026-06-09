@@ -5,7 +5,10 @@
       "Bash(gradle -version)",
       "PowerShell($j = \\(Get-Command java -ErrorAction SilentlyContinue\\); if \\($j\\) { java -version } else { \"java not found on PATH\" }; \"---\"; $env:JAVA_HOME)",
       "WebFetch(domain:www.sec.gov)",
-      "WebFetch(domain:fred.stlouisfed.org)"
+      "WebFetch(domain:fred.stlouisfed.org)",
+      "Bash(Get-ChildItem -Recurse -Path \"C:\\\\Users\\\\강승구\\\\Desktop\\\\StockInfo\" -Directory)",
+      "Bash(Select-Object -First 50)",
+      "PowerShell(Copy-Item *)"
     ]
   }
 }
